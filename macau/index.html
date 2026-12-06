@@ -433,8 +433,11 @@ html.rules-open,body.rules-open{overflow:hidden!important;overscroll-behavior:no
 .timeline .meal-text{font-size:13px;word-break:normal;overflow-wrap:normal;text-wrap:wrap}
 .timeline .meal-text>.meal-item{display:inline-block;white-space:nowrap;max-width:100%;vertical-align:baseline}
 .timeline .meal-line-break{display:none}
-.flight-route .flight-end,.flight-route .flight-end:last-child{align-items:center;text-align:center}
-.flight-route .flight-end>span,.flight-route .flight-end>strong{display:block;width:100%;text-align:center!important}
+.flight-route .flight-end{align-items:flex-start;text-align:left}
+.flight-route .flight-end:last-child{align-items:flex-end;text-align:right}
+.flight-route .flight-end>span,.flight-route .flight-end>strong{display:block;width:auto;text-align:inherit!important}
+.flight-card .flight-route{grid-template-columns:max-content minmax(0,1fr) max-content;gap:16px}
+.flight-card .flight-direction{gap:8px}
 @media(max-width:420px){.timeline .meal-two-lines .meal-line-break{display:block}.timeline .meal-two-lines{letter-spacing:-.035em;font-size:12.5px}}
 </style>
 </head>
