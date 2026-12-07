@@ -180,6 +180,16 @@ body.last-letter .deck>.slide:not(:last-child){opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.fade-ready .slide.is-presented :is(.summary-face,.answer-view,.switch-answer,.letters-shell),#fixed-question,#fixed-question.fading{transition:none}}
 </style><style>.close-recap{box-sizing:border-box;display:grid;place-items:center;padding:0;line-height:1}.close-recap>svg{display:block;margin:0;transform:none}</style><style id="recap-equal-height">:root{--bg:#DFE6FF;--comment-avatar:60px}.intro{background:#DFE6FF}.deck-wrap{touch-action:pan-x pan-y!important}.deck{flex:0 1 auto;height:min(678px,calc(100dvh - 142px));min-height:0;touch-action:pan-x pan-y!important}.deck>.slide{height:100%;min-height:0}.deck>.slide>.card:not(.letters-card){height:100%;min-height:0;grid-template-rows:minmax(0,1fr) auto;align-content:stretch}.summary-face{overflow:hidden}.answer-view .responses{flex:1 1 0;overflow-y:auto;min-height:0;touch-action:pan-y}.answer-view .resp{grid-template-columns:60px minmax(0,1fr);flex:none}.comment-thumb{grid-row:1 / span 2;width:60px;height:60px;overflow:hidden;border-radius:10px;display:block}.answer-view .comment-thumb .answer-avatar{width:60px;height:60px;display:block;border-radius:0;transform:scale(1.2);object-fit:cover;margin:0}.deck>.slide>.letters-card{height:auto;max-height:100%;min-height:0}.letters-shell{min-height:0;max-height:100%}.letters-list{touch-action:pan-y!important;overflow-y:auto}.letter-item{flex:none}.answer-view h2{flex:none}.switch-answer{align-self:end}.letter-item:nth-child(1){--bubble:#FF9B94}.letter-item:nth-child(2){--bubble:#FFDC60}.letter-item:nth-child(3){--bubble:#F4ECFF}.letter-item:nth-child(4){--bubble:#F5C9EE}</style><style id="recap-scroll-final">.deck>.slide>.card:not(.letters-card){height:100%;max-height:100%;overflow:hidden;grid-template-rows:minmax(0,1fr) auto}.answer-view{height:100%;min-height:0;overflow:hidden}.answer-view .responses{flex:1 1 0;min-height:0;max-height:none;overflow-x:hidden;overflow-y:auto;justify-content:flex-start;overscroll-behavior-y:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}.answer-view .resp{flex:0 0 auto}.answer-view h2,.switch-answer{flex-shrink:0}.summary-face{min-height:0;overflow:hidden}.summary-face .photo-wrap{flex:0 1 auto!important;min-height:0!important}.summary-face .card-body{flex:0 0 auto}.comment-thumb{flex-shrink:0}.deck>.slide>.card:not(.letters-card),.answer-view{touch-action:pan-x pan-y!important}</style>
 <style id="recap-letter-and-portrait">
+.intro-art {
+  animation: intro-float 6s ease-in-out infinite;
+}
+@keyframes intro-float {
+  from, to { transform: translateY(calc(-50% + 6px)); }
+  50% { transform: translateY(calc(-50% - 6px)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro-art { animation: none; }
+}
 .answer-view .comment-thumb .answer-avatar {
   object-position: center top;
   transform-origin: center top;
