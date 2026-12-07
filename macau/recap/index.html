@@ -172,15 +172,17 @@ html,body{width:100%;height:100%;height:100dvh;overflow:hidden;overscroll-behavi
 .answer-view{min-height:0;overflow:hidden}
 .fade-ready .slide :is(.summary-face,.answer-view,.switch-answer,.letters-shell),#fixed-question.fading{transition:opacity 200ms ease-in}
 .fade-ready .slide.is-presented :is(.summary-face,.answer-view,.switch-answer,.letters-shell),#fixed-question{transition:opacity 200ms ease-out}
-body.last-letter .deck>.slide:not(:last-child){opacity:0;pointer-events:none}
+.deck>.slide:not(:last-child){transition:opacity 200ms ease-out}
+.deck.is-entering-letter>.slide:not(:last-child){opacity:0;pointer-events:none;transition-timing-function:ease-in}
 .close-recap{background:#f1f1f3;color:#222127;width:36px;height:36px;font:24px/1 -apple-system,BlinkMacSystemFont,sans-serif}
 .letters-list{overflow-y:auto;max-height:calc(100dvh - 170px);touch-action:pan-y;overscroll-behavior:contain}
 @media(max-height:700px){:root{--comment-avatar:64px}}
 @media(max-height:550px){:root{--recap-copy:12px;--comment-avatar:48px}}
-@media(prefers-reduced-motion:reduce){.fade-ready .slide :is(.summary-face,.answer-view,.switch-answer,.letters-shell),.fade-ready .slide.is-presented :is(.summary-face,.answer-view,.switch-answer,.letters-shell),#fixed-question,#fixed-question.fading{transition:none}}
+@media(prefers-reduced-motion:reduce){.deck>.slide:not(:last-child),.fade-ready .slide :is(.summary-face,.answer-view,.switch-answer,.letters-shell),.fade-ready .slide.is-presented :is(.summary-face,.answer-view,.switch-answer,.letters-shell),#fixed-question,#fixed-question.fading{transition:none}}
 </style><style>.close-recap{box-sizing:border-box;display:grid;place-items:center;padding:0;line-height:1}.close-recap>svg{display:block;margin:0;transform:none}</style><style id="recap-equal-height">:root{--bg:#DFE6FF;--comment-avatar:60px}.intro{background:#DFE6FF}.deck-wrap{touch-action:pan-x pan-y!important}.deck{flex:0 1 auto;height:min(678px,calc(100dvh - 142px));min-height:0;touch-action:pan-x pan-y!important}.deck>.slide{height:100%;min-height:0}.deck>.slide>.card:not(.letters-card){height:100%;min-height:0;grid-template-rows:minmax(0,1fr) auto;align-content:stretch}.summary-face{overflow:hidden}.answer-view .responses{flex:1 1 0;overflow-y:auto;min-height:0;touch-action:pan-y}.answer-view .resp{grid-template-columns:60px minmax(0,1fr);flex:none}.comment-thumb{grid-row:1 / span 2;width:60px;height:60px;overflow:hidden;border-radius:10px;display:block}.answer-view .comment-thumb .answer-avatar{width:60px;height:60px;display:block;border-radius:0;transform:scale(1.2);object-fit:cover;margin:0}.deck>.slide>.letters-card{height:auto;max-height:100%;min-height:0}.letters-shell{min-height:0;max-height:100%}.letters-list{touch-action:pan-y!important;overflow-y:auto}.letter-item{flex:none}.answer-view h2{flex:none}.switch-answer{align-self:end}.letter-item:nth-child(1){--bubble:#FF9B94}.letter-item:nth-child(2){--bubble:#FFDC60}.letter-item:nth-child(3){--bubble:#F4ECFF}.letter-item:nth-child(4){--bubble:#F5C9EE}</style><style id="recap-scroll-final">.deck>.slide>.card:not(.letters-card){height:100%;max-height:100%;overflow:hidden;grid-template-rows:minmax(0,1fr) auto}.answer-view{height:100%;min-height:0;overflow:hidden}.answer-view .responses{flex:1 1 0;min-height:0;max-height:none;overflow-x:hidden;overflow-y:auto;justify-content:flex-start;overscroll-behavior-y:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}.answer-view .resp{flex:0 0 auto}.answer-view h2,.switch-answer{flex-shrink:0}.summary-face{min-height:0;overflow:hidden}.summary-face .photo-wrap{flex:0 1 auto!important;min-height:0!important}.summary-face .card-body{flex:0 0 auto}.comment-thumb{flex-shrink:0}.deck>.slide>.card:not(.letters-card),.answer-view{touch-action:pan-x pan-y!important}</style>
 <style id="recap-letter-and-portrait">
 .intro-art {
+  top: calc(50% + 8px);
   animation: intro-float 6s ease-in-out infinite;
 }
 @keyframes intro-float {
@@ -249,8 +251,6 @@ body.last-letter .deck,
 }
 @media (max-height: 700px) {
   .deck-wrap { gap: 16px; }
-  .answer-view .resp { padding: 7px 0; }
-  .answer-view .resp+.resp { padding-top: 9px; }
 }
 @media (max-height: 550px) {
   .deck-wrap { gap: 12px; }
@@ -267,15 +267,12 @@ body.last-letter .deck,
   right: max(var(--close-inset), calc((100vw - 480px) / 2 + var(--close-inset)));
 }
 .answer-view .comments-title {
-  margin: 0 0 12px;
+  margin: 0 0 20px;
   font-size: 21px;
   line-height: 1.25;
 }
-.answer-view .resp {
-  padding-bottom: 4px;
-}
-.answer-view .resp + .resp {
-  padding-top: 6px;
+.answer-view .responses .resp {
+  padding-block: 8px;
 }
 .card .card-body h2 {
   font-size: 21px;
@@ -366,6 +363,7 @@ var index=-1,frame=0,last=-999,stable=0,touching=false,deadline=0,drag=null;
 var nestedSwipe = null;
 var scrollTouch = null;
 var visibleQuestion = 0;
+var letterOutgoing = null;
 var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function clamp(x,a,b){return Math.min(b,Math.max(a,x));}
 function measure(){var base=deck.getBoundingClientRect().left+deck.clientWidth/2;return slides.map(function(el){var r=el.getBoundingClientRect();return {d:r.left+r.width/2-base,w:r.width};});}
@@ -388,9 +386,14 @@ function paintQuestion(next, approaching) {
 }
 function paint(){if(!deck.clientWidth||!start.checked)return;var g=measure(),n=0;g.forEach(function(v,i){if(Math.abs(v.d)<Math.abs(g[n].d))n=i;});var a=Math.abs(g[n].d)<Math.max(3,g[n].w*.025)?1:0;if(Math.abs(g[n].d)<3)a=1;if(reduced)a=1;
 const approaching = Math.abs(g[n].d) < g[n].w * .24 && Math.abs(deck.scrollLeft - last) < 20;
-const contentReady = paintQuestion(n, approaching);
+const letterIndex = slides.length - 1;
+const enteringLetter = n === letterIndex && (approaching || a > .92 || deck.classList.contains('is-entering-letter'));
+if (!enteringLetter) letterOutgoing = null;
+else if (visibleQuestion !== letterIndex) letterOutgoing = visibleQuestion;
+deck.classList.toggle('is-entering-letter', enteringLetter);
+const contentReady = paintQuestion(n, approaching || (enteringLetter && a > .92));
 slides.forEach(function(el,i){
-  const presented = i === visibleQuestion && contentReady;
+  const presented = (i === visibleQuestion && contentReady) || i === letterOutgoing;
   el.style.setProperty('--content-alpha', presented ? '1' : '0');
   el.classList.toggle('is-presented', presented);
   el.classList.toggle('is-centered', i===n&&a>.92);
